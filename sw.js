@@ -199,10 +199,16 @@ function isStaticAsset(request) {
 
 function isGoogleFonts(request) {
   const url = request.url;
-  return (
-    url.includes("fonts.googleapis.com") ||
-    url.includes("fonts.gstatic.com")
-  );
+  try {
+    const urlObj = new URL(url);
+    return (
+      urlObj.hostname === "fonts.googleapis.com" ||
+      urlObj.hostname === "fonts.gstatic.com"
+    );
+  } catch (e) {
+    // If URL parsing fails, fall back to conservative check
+    return false;
+  }
 }
 
 // Background sync untuk future enhancements
