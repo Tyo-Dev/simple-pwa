@@ -250,12 +250,16 @@
     </div>
 
     <script>
-      // Create background particles
+      // Create background particles with document fragment
       function createParticles() {
         const bg = document.querySelector(".pixel-bg");
-        const colors = ["#ff6b9d", "#4ecdc4", "#ffe66d", "#95e1d3", "#f093fb"];
+        if (!bg) return;
 
-        for (let i = 0; i < 20; i++) {
+        const colors = ["#ff6b9d", "#4ecdc4", "#ffe66d", "#95e1d3", "#f093fb"];
+        const fragment = document.createDocumentFragment();
+
+        // Reduced from 20 to 10 for better performance
+        for (let i = 0; i < 10; i++) {
           const particle = document.createElement("div");
           particle.className = "pixel-particle";
           particle.style.left = Math.random() * 100 + "%";
@@ -263,8 +267,9 @@
           particle.style.animationDuration = Math.random() * 3 + 2 + "s";
           particle.style.background =
             colors[Math.floor(Math.random() * colors.length)];
-          bg.appendChild(particle);
+          fragment.appendChild(particle);
         }
+        bg.appendChild(fragment);
       }
 
       // PWA Installation

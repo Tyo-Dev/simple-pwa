@@ -1,8 +1,5 @@
 /* style.css: Pixel Style Tic Tac Toe dengan animasi dan responsive design */
 
-/* Import pixel font dengan fallback untuk offline */
-@import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap");
-
 /* Local fallback font untuk offline mode */
 @font-face {
   font-family: "PixelFallback";
@@ -93,6 +90,9 @@ body {
     colorPulse 2s infinite ease-in-out;
   opacity: 0.4;
   box-shadow: 0 0 10px currentColor;
+  /* Optimize rendering with will-change */
+  will-change: transform, opacity;
+  contain: layout style paint;
 }
 
 .emoji-particle {
@@ -180,6 +180,8 @@ body {
   position: relative;
   animation: containerGlow 3s ease-in-out infinite alternate,
     containerFloat 6s ease-in-out infinite;
+  /* Add CSS containment for better performance */
+  contain: layout style paint;
 }
 
 @keyframes containerGlow {
@@ -484,6 +486,9 @@ body {
   animation: cellAppear 0.5s ease-out both;
   box-shadow: 0 4px 15px rgba(255, 230, 109, 0.2),
     inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  /* Optimize rendering */
+  will-change: transform;
+  contain: layout style paint;
 }
 
 @keyframes cellAppear {

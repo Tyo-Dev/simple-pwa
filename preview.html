@@ -266,9 +266,11 @@
     </div>
 
     <script>
-      // Create colorful particles
+      // Create colorful particles with document fragment
       function createParticles() {
         const pixelBg = document.querySelector(".pixel-bg");
+        if (!pixelBg) return;
+
         const colors = ["#ff6b9d", "#4ecdc4", "#ffe66d", "#95e1d3", "#f093fb"];
         const shapes = [
           "🌟",
@@ -283,11 +285,13 @@
           "🎯",
         ];
 
-        for (let i = 0; i < 25; i++) {
+        const fragment = document.createDocumentFragment();
+        // Reduced from 25 to 12 for better performance
+        for (let i = 0; i < 12; i++) {
           const particle = document.createElement("div");
 
           if (Math.random() > 0.6) {
-            particle.innerHTML =
+            particle.textContent =
               shapes[Math.floor(Math.random() * shapes.length)];
             particle.className = "pixel-particle emoji-particle";
             particle.style.fontSize = 8 + Math.random() * 8 + "px";
@@ -300,8 +304,9 @@
           particle.style.left = Math.random() * 100 + "%";
           particle.style.animationDelay = Math.random() * 4 + "s";
           particle.style.animationDuration = 4 + Math.random() * 3 + "s";
-          pixelBg.appendChild(particle);
+          fragment.appendChild(particle);
         }
+        pixelBg.appendChild(fragment);
       }
 
       function triggerCelebration() {
