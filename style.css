@@ -1,8 +1,5 @@
 /* style.css: Pixel Style Tic Tac Toe dengan animasi dan responsive design */
 
-/* Import pixel font dengan fallback untuk offline */
-@import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap");
-
 /* Local fallback font untuk offline mode */
 @font-face {
   font-family: "PixelFallback";
@@ -46,7 +43,7 @@
 body {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
   background-size: 400% 400%;
-  animation: gradientShift 8s ease infinite;
+  animation: gradientShift 15s ease infinite;
   min-height: 100vh;
   display: flex;
   align-items: center;
@@ -93,6 +90,9 @@ body {
     colorPulse 2s infinite ease-in-out;
   opacity: 0.4;
   box-shadow: 0 0 10px currentColor;
+  /* Optimize rendering with will-change */
+  will-change: transform, opacity;
+  contain: layout style paint;
 }
 
 .emoji-particle {
@@ -180,6 +180,8 @@ body {
   position: relative;
   animation: containerGlow 3s ease-in-out infinite alternate,
     containerFloat 6s ease-in-out infinite;
+  /* Add CSS containment for better performance */
+  contain: layout style paint;
 }
 
 @keyframes containerGlow {
@@ -231,36 +233,8 @@ body {
   text-shadow: none;
   margin-bottom: 10px;
   letter-spacing: 2px;
-  animation: titleGlow 3s ease-in-out infinite alternate,
-    rainbowText 4s linear infinite;
+  animation: rainbowText 6s linear infinite;
   position: relative;
-}
-
-.game-title::before {
-  content: "PIXEL TIC TAC TOE";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  background: var(--pixel-rainbow);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  filter: blur(2px);
-  z-index: -1;
-  opacity: 0.7;
-}
-
-@keyframes titleGlow {
-  0% {
-    filter: brightness(1) saturate(1);
-    transform: scale(1);
-  }
-  100% {
-    filter: brightness(1.2) saturate(1.3);
-    transform: scale(1.02);
-  }
 }
 
 @keyframes rainbowText {
@@ -279,18 +253,8 @@ body {
   background-size: 200% auto;
   margin: 10px auto;
   border-radius: 2px;
-  animation: dividerExpand 1s ease-out 0.3s both,
-    dividerShimmer 2s linear infinite;
+  animation: dividerExpand 1s ease-out 0.3s both;
   box-shadow: 0 0 10px rgba(255, 107, 157, 0.5);
-}
-
-@keyframes dividerShimmer {
-  0% {
-    background-position: -200% center;
-  }
-  100% {
-    background-position: 200% center;
-  }
 }
 
 @keyframes dividerExpand {
@@ -325,17 +289,7 @@ body {
   border: 2px solid var(--pixel-secondary);
   border-radius: 15px;
   box-shadow: 0 4px 15px rgba(78, 205, 196, 0.3);
-  animation: statsSlide 0.8s ease-out 0.2s both,
-    statsGlow 3s ease-in-out infinite alternate;
-}
-
-@keyframes statsGlow {
-  0% {
-    box-shadow: 0 4px 15px rgba(78, 205, 196, 0.3);
-  }
-  100% {
-    box-shadow: 0 4px 20px rgba(255, 230, 109, 0.4);
-  }
+  animation: statsSlide 0.8s ease-out 0.2s both;
 }
 
 @keyframes statsSlide {
@@ -435,19 +389,7 @@ body {
   border-radius: 20px;
   box-shadow: 0 8px 25px rgba(149, 225, 211, 0.3),
     inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  animation: boardRise 1s ease-out 0.4s both, boardPulse 4s ease-in-out infinite;
-}
-
-@keyframes boardPulse {
-  0%,
-  100% {
-    box-shadow: 0 8px 25px rgba(149, 225, 211, 0.3),
-      inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  }
-  50% {
-    box-shadow: 0 8px 30px rgba(255, 230, 109, 0.4),
-      inset 0 1px 0 rgba(255, 255, 255, 0.3);
-  }
+  animation: boardRise 1s ease-out 0.4s both;
 }
 
 @keyframes boardRise {
@@ -484,6 +426,9 @@ body {
   animation: cellAppear 0.5s ease-out both;
   box-shadow: 0 4px 15px rgba(255, 230, 109, 0.2),
     inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  /* Optimize rendering */
+  will-change: transform;
+  contain: layout style paint;
 }
 
 @keyframes cellAppear {
@@ -539,7 +484,7 @@ body {
   -webkit-text-fill-color: transparent;
   background-clip: text;
   filter: drop-shadow(0 0 8px #ff6b9d);
-  animation: cellFillX 0.5s ease-out, textGlow 2s ease-in-out infinite alternate;
+  animation: cellFillX 0.5s ease-out;
 }
 
 .cell-o {
@@ -548,16 +493,7 @@ body {
   -webkit-text-fill-color: transparent;
   background-clip: text;
   filter: drop-shadow(0 0 8px #4ecdc4);
-  animation: cellFillO 0.5s ease-out, textGlow 2s ease-in-out infinite alternate;
-}
-
-@keyframes textGlow {
-  0% {
-    filter: drop-shadow(0 0 5px currentColor) brightness(1);
-  }
-  100% {
-    filter: drop-shadow(0 0 15px currentColor) brightness(1.3);
-  }
+  animation: cellFillO 0.5s ease-out;
 }
 
 @keyframes cellFillX {
@@ -677,7 +613,6 @@ body {
   );
   color: white;
   border-color: var(--pixel-primary);
-  animation: buttonGlow 3s ease-in-out infinite alternate;
 }
 
 .pixel-btn-primary:hover {
@@ -689,15 +624,6 @@ body {
   color: var(--pixel-bg-dark);
   transform: translateY(-4px) scale(1.05) rotate(1deg);
   box-shadow: 0 10px 30px rgba(255, 107, 157, 0.5);
-}
-
-@keyframes buttonGlow {
-  0% {
-    box-shadow: 0 4px 15px rgba(255, 107, 157, 0.3);
-  }
-  100% {
-    box-shadow: 0 4px 20px rgba(78, 205, 196, 0.4);
-  }
 }
 
 /* Tambahan animasi keren untuk interactive elements */
@@ -768,7 +694,6 @@ body {
   );
   color: var(--pixel-bg-dark);
   border-color: var(--pixel-accent2);
-  animation: buttonGlow2 3s ease-in-out infinite alternate;
 }
 
 .pixel-btn-secondary:hover {
@@ -780,15 +705,6 @@ body {
   color: white;
   transform: translateY(-4px) scale(1.05) rotate(-1deg);
   box-shadow: 0 10px 30px rgba(255, 230, 109, 0.5);
-}
-
-@keyframes buttonGlow2 {
-  0% {
-    box-shadow: 0 4px 15px rgba(149, 225, 211, 0.3);
-  }
-  100% {
-    box-shadow: 0 4px 20px rgba(255, 230, 109, 0.4);
-  }
 }
 
 .pixel-btn-install {

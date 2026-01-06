@@ -20,18 +20,7 @@
       rel="stylesheet"
     />
 
-    <script>
-      if ("serviceWorker" in navigator) {
-        navigator.serviceWorker
-          .register("./sw.js")
-          .then(function (reg) {
-            console.log("Service Worker registered with scope:", reg.scope);
-          })
-          .catch(function (error) {
-            console.log("Service Worker registration failed:", error);
-          });
-      }
-    </script>
+
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
@@ -108,13 +97,46 @@
       let scores = { X: 0, O: 0 };
       let gameEnded = false;
 
-      // Load scores from localStorage
-      try {
-        const saved = JSON.parse(localStorage.getItem("pixel-ttt-scores"));
-        if (saved) scores = saved;
-      } catch (e) {}
-      scoreXEl.textContent = scores.X;
-      scoreOEl.textContent = scores.O;
+      // Debounce function for performance
+      function debounce(func, wait) {
+        let timeout;
+        return function executedFunction(...args) {
+          const later = () => {
+            clearTimeout(timeout);
+            func(...args);
+          };
+          clearTimeout(timeout);
+          timeout = setTimeout(later, wait);
+        };
+      }
+
+      // Load scores from localStorage with error handling
+      function loadScores() {
+        try {
+          const saved = localStorage.getItem("pixel-ttt-scores");
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed && typeof parsed.X === "number" && typeof parsed.O === "number") {
+              scores = parsed;
+            }
+          }
+        } catch (e) {
+          console.warn("Failed to load scores:", e);
+        }
+        scoreXEl.textContent = scores.X;
+        scoreOEl.textContent = scores.O;
+      }
+
+      // Save scores with debouncing to avoid excessive writes
+      const saveScores = debounce(() => {
+        try {
+          localStorage.setItem("pixel-ttt-scores", JSON.stringify(scores));
+        } catch (e) {
+          console.warn("Failed to save scores:", e);
+        }
+      }, 500);
+
+      loadScores();
 
       // Sound effects simulation dengan vibration (jika tersedia)
       function playSound(type) {
@@ -135,29 +157,36 @@
 
       function createBoard() {
         boardEl.innerHTML = "";
+        const fragment = document.createDocumentFragment();
         for (let i = 0; i < 9; i++) {
           const btn = document.createElement("button");
           btn.className = "game-cell";
           btn.dataset.index = i;
-          btn.addEventListener("click", onCellClick);
-
-          // Tambahkan delay animasi yang berbeda untuk setiap cell
           btn.style.animationDelay = `${i * 0.1}s`;
+          fragment.appendChild(btn);
+        }
+        boardEl.appendChild(fragment);
+        
+        // Use event delegation instead of individual listeners
+        boardEl.addEventListener("click", handleBoardClick);
+      }
 
-          boardEl.appendChild(btn);
+      function handleBoardClick(e) {
+        if (e.target.classList.contains("game-cell")) {
+          onCellClick(e);
         }
       }
 
       function onCellClick(e) {
         if (gameEnded) return;
 
-        const idx = Number(e.currentTarget.dataset.index);
+        const idx = Number(e.target.dataset.index);
         if (board[idx] || checkWinner(board)) return; // occupied or already won
 
         // Animasi klik
-        e.currentTarget.classList.add("cell-clicked");
+        e.target.classList.add("cell-clicked");
         setTimeout(() => {
-          e.currentTarget.classList.remove("cell-clicked");
+          e.target.classList.remove("cell-clicked");
         }, 200);
 
         playSound("click");
@@ -272,12 +301,6 @@
         render();
       }
 
-      function saveScores() {
-        try {
-          localStorage.setItem("pixel-ttt-scores", JSON.stringify(scores));
-        } catch (e) {}
-      }
-
       restartBtn.addEventListener("click", restart);
       resetScoreBtn.addEventListener("click", () => {
         scores = { X: 0, O: 0 };
@@ -301,14 +324,11 @@
 
       // --- PWA: service worker registration ---
       if ("serviceWorker" in navigator) {
-        window.addEventListener("load", async () => {
-          try {
-            await navigator.serviceWorker.register("./sw.js");
-            console.log("SW registered");
-          } catch (err) {
-            console.warn("SW registration failed:", err);
-          }
-        });
+        // Register service worker only once, on load
+        navigator.serviceWorker
+          .register("./sw.js")
+          .then((reg) => console.log("SW registered:", reg.scope))
+          .catch((err) => console.warn("SW registration failed:", err));
       }
 
       // --- PWA: install prompt handling ---
@@ -330,9 +350,11 @@
         installBtn.classList.add("hidden");
       });
 
-      // Tambahkan particles background yang ceria
+      // Optimized particle system with document fragment
       function createParticles() {
         const pixelBg = document.querySelector(".pixel-bg");
+        if (!pixelBg) return;
+
         const colors = [
           "#ff6b9d",
           "#4ecdc4",
@@ -355,12 +377,14 @@
           "🎯",
         ];
 
-        for (let i = 0; i < 30; i++) {
+        const fragment = document.createDocumentFragment();
+        // Reduced from 30 to 15 for better performance
+        for (let i = 0; i < 15; i++) {
           const particle = document.createElement("div");
 
           if (Math.random() > 0.5) {
             // Partikel emoji
-            particle.innerHTML =
+            particle.textContent =
               shapes[Math.floor(Math.random() * shapes.length)];
             particle.className = "pixel-particle emoji-particle";
             particle.style.fontSize = 8 + Math.random() * 8 + "px";
@@ -374,8 +398,9 @@
           particle.style.left = Math.random() * 100 + "%";
           particle.style.animationDelay = Math.random() * 4 + "s";
           particle.style.animationDuration = 4 + Math.random() * 3 + "s";
-          pixelBg.appendChild(particle);
+          fragment.appendChild(particle);
         }
+        pixelBg.appendChild(fragment);
       }
 
       // Initialize particles

@@ -75,15 +75,9 @@ self.addEventListener("activate", (event) => {
 // Event: Fetch - Network strategy dengan fallback
 self.addEventListener("fetch", (event) => {
   const { request } = event;
-  const url = new URL(request.url);
 
-  // Skip non-GET requests
-  if (request.method !== "GET") {
-    return;
-  }
-
-  // Skip chrome-extension dan other schemes
-  if (!url.protocol.startsWith("http")) {
+  // Skip non-GET requests and non-HTTP protocols early
+  if (request.method !== "GET" || !request.url.startsWith("http")) {
     return;
   }
 
@@ -91,20 +85,18 @@ self.addEventListener("fetch", (event) => {
 });
 
 async function handleFetch(request) {
-  const url = new URL(request.url);
-
   try {
     // Strategy 1: Cache First untuk static assets
     if (isStaticAsset(request)) {
       return await cacheFirst(request);
     }
 
-    // Strategy 2: Network First dengan cache fallback untuk dynamic content
+    // Strategy 2: Stale While Revalidate untuk Google Fonts
     if (isGoogleFonts(request)) {
       return await staleWhileRevalidate(request);
     }
 
-    // Strategy 3: Network First untuk API calls
+    // Strategy 3: Network First untuk dynamic content
     return await networkFirst(request);
   } catch (error) {
     console.warn("[SW] Fetch failed:", error);
@@ -176,30 +168,47 @@ async function staleWhileRevalidate(request) {
   return cached || (await fetchPromise);
 }
 
-// Helper functions
+// Helper functions - Cache URL objects for better performance
+const staticAssetUrls = STATIC_ASSETS.map((asset) => {
+  try {
+    // For external URLs (starting with http/https), use as-is
+    if (asset.startsWith('http://') || asset.startsWith('https://')) {
+      return asset;
+    }
+    // For relative URLs, resolve against service worker origin
+    return new URL(asset, self.location.origin).href;
+  } catch (e) {
+    console.warn('[SW] Failed to parse asset URL:', asset, e);
+    return asset;
+  }
+});
+
 function isStaticAsset(request) {
-  const url = new URL(request.url);
+  const url = request.url;
   return (
-    STATIC_ASSETS.some((asset) => {
-      const assetUrl = new URL(asset, self.location.origin);
-      return url.href === assetUrl.href;
-    }) ||
-    url.pathname.endsWith(".css") ||
-    url.pathname.endsWith(".js") ||
-    url.pathname.endsWith(".html") ||
-    url.pathname.endsWith(".json") ||
-    url.pathname.endsWith(".png") ||
-    url.pathname.endsWith(".jpg") ||
-    url.pathname.endsWith(".ico")
+    staticAssetUrls.includes(url) ||
+    url.endsWith(".css") ||
+    url.endsWith(".js") ||
+    url.endsWith(".html") ||
+    url.endsWith(".json") ||
+    url.endsWith(".png") ||
+    url.endsWith(".jpg") ||
+    url.endsWith(".ico")
   );
 }
 
 function isGoogleFonts(request) {
-  const url = new URL(request.url);
-  return (
-    url.hostname === "fonts.googleapis.com" ||
-    url.hostname === "fonts.gstatic.com"
-  );
+  const url = request.url;
+  try {
+    const urlObj = new URL(url);
+    return (
+      urlObj.hostname === "fonts.googleapis.com" ||
+      urlObj.hostname === "fonts.gstatic.com"
+    );
+  } catch (e) {
+    // If URL parsing fails, fall back to conservative check
+    return false;
+  }
 }
 
 // Background sync untuk future enhancements
