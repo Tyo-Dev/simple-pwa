@@ -97,13 +97,46 @@
       let scores = { X: 0, O: 0 };
       let gameEnded = false;
 
-      // Load scores from localStorage
-      try {
-        const saved = JSON.parse(localStorage.getItem("pixel-ttt-scores"));
-        if (saved) scores = saved;
-      } catch (e) {}
-      scoreXEl.textContent = scores.X;
-      scoreOEl.textContent = scores.O;
+      // Debounce function for performance
+      function debounce(func, wait) {
+        let timeout;
+        return function executedFunction(...args) {
+          const later = () => {
+            clearTimeout(timeout);
+            func(...args);
+          };
+          clearTimeout(timeout);
+          timeout = setTimeout(later, wait);
+        };
+      }
+
+      // Load scores from localStorage with error handling
+      function loadScores() {
+        try {
+          const saved = localStorage.getItem("pixel-ttt-scores");
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed && typeof parsed.X === "number" && typeof parsed.O === "number") {
+              scores = parsed;
+            }
+          }
+        } catch (e) {
+          console.warn("Failed to load scores:", e);
+        }
+        scoreXEl.textContent = scores.X;
+        scoreOEl.textContent = scores.O;
+      }
+
+      // Save scores with debouncing to avoid excessive writes
+      const saveScores = debounce(() => {
+        try {
+          localStorage.setItem("pixel-ttt-scores", JSON.stringify(scores));
+        } catch (e) {
+          console.warn("Failed to save scores:", e);
+        }
+      }, 500);
+
+      loadScores();
 
       // Sound effects simulation dengan vibration (jika tersedia)
       function playSound(type) {
@@ -266,12 +299,6 @@
         }
 
         render();
-      }
-
-      function saveScores() {
-        try {
-          localStorage.setItem("pixel-ttt-scores", JSON.stringify(scores));
-        } catch (e) {}
       }
 
       restartBtn.addEventListener("click", restart);
