@@ -135,7 +135,7 @@ This document outlines all the performance improvements made to the Simple PWA p
 - **Service Worker Registrations:** 2 (duplicate)
 
 ### After Optimizations
-- **Particle Count:** 37 total across all pages (51% reduction)
+- **Particle Count:** 37 total across all pages (49% reduction)
 - **Event Listeners:** 1 per game board (89% reduction)
 - **Concurrent Animations:** ~8 running simultaneously (47% reduction)
 - **DOM Operations:** 3 document fragment operations (96% reduction)

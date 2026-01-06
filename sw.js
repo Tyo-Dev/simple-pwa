@@ -171,8 +171,14 @@ async function staleWhileRevalidate(request) {
 // Helper functions - Cache URL objects for better performance
 const staticAssetUrls = STATIC_ASSETS.map((asset) => {
   try {
+    // For external URLs (starting with http/https), use as-is
+    if (asset.startsWith('http://') || asset.startsWith('https://')) {
+      return asset;
+    }
+    // For relative URLs, resolve against service worker origin
     return new URL(asset, self.location.origin).href;
   } catch (e) {
+    console.warn('[SW] Failed to parse asset URL:', asset, e);
     return asset;
   }
 });
